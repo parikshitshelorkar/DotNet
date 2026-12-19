@@ -1,0 +1,86 @@
+using MySql.Data.MySqlClient;
+using folder.Repositories;
+using System.Net;
+namespace folder.Repositories;
+
+public sealed class UserRepository: IUserRepository
+{
+    private readonly string _connectionString;
+    public UserRepository(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
+    public void Initialize()
+    {
+        const string sql = """
+                CREATE TABLE IF NOT EXISTS users (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                name VARCHAR(255) NOT NULL,
+                email VARCHAR(255) NOT NULL
+                )
+        
+                """;
+        using var connection = new MysqlConnection(_connectionString);
+        using var command = new MysqlCommand(sql, connection);
+        connection.Open();
+        command.ExecuteNonQuery();
+
+
+    }
+    public IReadOnlyList<List> GetAll()
+    {
+        const string sql = "SELECT id, name, email FROM users ORDER BY id";
+        var users = new List<User>();
+        using var connection = new MysqlConnection(_connectionString);
+        using var command = new MysqlCommand(sql, connection);
+        connection.Open();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            users.Add(new user
+            {
+                Id = reader.GetInt32("id"),
+                Name = reader.GetString("name"),
+                Email = reader.GetString("email")
+
+            });
+            return users;
+
+
+        }
+    }
+    public bool AddUser(User user)
+    {
+        const string sql = "INSERT INTO users (name, email) VALUES (@name, @email)";
+        using var connection = new MySqlConnection(_connectionString);
+        using var command = new MySqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@name", user.Name);
+        command.Parameters.AddWithValue("@email", user.Email);
+        connection.Open();
+
+        return command.ExecuteNonQuery() == 1;
+    }
+    public bool Update(User user)
+    {
+        const string sql = "UPDATE users SET name = @name, email = @email WHERE id = @id";
+        using var connection = new MySqlConnection(_connectionString);
+        using var command = new MySqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@id", user.Id);
+        command.Parameters.AddWithValue("@name", user.Name);
+        command.Parameters.AddWithValue("@email", user.Email);
+        connection.Open();
+
+        return command.ExecuteNonQuery() == 1;
+    
+    }
+    public bool Delete(int id)
+    {
+        const string sql = "DELETE FROM users WHERE id = @id";
+        using var connection = new MySqlConnection(_connectionString);
+        using var command = new MySqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@id", id);
+        connection.Open();
+
+        return command.ExecuteNonQuery() == 1;
+    }
+}
