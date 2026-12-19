@@ -1,9 +1,11 @@
 using MySql.Data.MySqlClient;
+using MySql.Data;
 using folder.Repositories;
 using System.Net;
+using folder.Models;
 namespace folder.Repositories;
 
-public sealed class UserRepository: IUserRepository
+public sealed class UserRepository : IUserRepository
 {
     private readonly string _connectionString;
     public UserRepository(string connectionString)
@@ -20,36 +22,37 @@ public sealed class UserRepository: IUserRepository
                 )
         
                 """;
-        using var connection = new MysqlConnection(_connectionString);
-        using var command = new MysqlCommand(sql, connection);
+        using var connection = new MySqlConnection(_connectionString);
+        using var command = new MySqlCommand(sql, connection);
         connection.Open();
         command.ExecuteNonQuery();
 
 
     }
-    public IReadOnlyList<List> GetAll()
+    public IReadOnlyList<User> GetAll()
     {
         const string sql = "SELECT id, name, email FROM users ORDER BY id";
         var users = new List<User>();
-        using var connection = new MysqlConnection(_connectionString);
-        using var command = new MysqlCommand(sql, connection);
+        using var connection = new MySqlConnection(_connectionString);
+        using var command = new MySqlCommand(sql, connection);
         connection.Open();
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
-            users.Add(new user
+            users.Add(new User
             {
                 Id = reader.GetInt32("id"),
                 Name = reader.GetString("name"),
                 Email = reader.GetString("email")
 
             });
-            return users;
 
+            
 
         }
+        return users;
     }
-    public bool AddUser(User user)
+    public bool Add(User user)
     {
         const string sql = "INSERT INTO users (name, email) VALUES (@name, @email)";
         using var connection = new MySqlConnection(_connectionString);
@@ -71,7 +74,7 @@ public sealed class UserRepository: IUserRepository
         connection.Open();
 
         return command.ExecuteNonQuery() == 1;
-    
+
     }
     public bool Delete(int id)
     {

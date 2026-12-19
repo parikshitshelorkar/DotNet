@@ -4,9 +4,9 @@ namespace folder.Repositories;
 
 public interface IUserRepository
 {
-    IReadOnlyList<User> Getall();
-    bool AddUser(User user);
+    IReadOnlyList<User> GetAll();
+    bool Add(User user);
     bool Update(User user);
-    bool Delete(User user);
+    bool Delete(int id);
 
 }

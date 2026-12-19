@@ -69,7 +69,7 @@ public sealed class UIManager
     private void ListUsers()
     {
         var users = _userRepository.GetAll();
-        if(users.count == 0)
+        if(users.Count == 0)
         {
             Console.WriteLine("No users found.");
             return;
